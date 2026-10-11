@@ -1,0 +1,4 @@
+symbol,spread_bps,qi_abs,kinetic_energy,temperature,hawkes_ratio,turbulent_frac,time_in_mkt
+BTC/USD,0.1881,0.4696,2.038,2.7626,0.3986,0.2703,0.3321
+ETH/USD,0.3672,0.4935,1.8552,2.5216,0.3758,0.3408,0.2718
+SPY,0.469,0.4721,2.165,3.0338,0.3552,0.3866,0.3503

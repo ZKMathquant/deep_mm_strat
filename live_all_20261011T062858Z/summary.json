@@ -1,0 +1,27 @@
+{
+  "tag": "live_all",
+  "variant": "gated",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SOL/USD"
+  ],
+  "cycles": 660,
+  "n_orders": 0,
+  "equity_start": 104046.4,
+  "equity_end": 104046.4,
+  "ret_bps": 0.0,
+  "halted": false,
+  "max_dd_bps": 0.0,
+  "fills": "Alpaca paper fills",
+  "n_fills": 0,
+  "fees": 0.0,
+  "avg_slippage_bps": null,
+  "notional_per_symbol": 2000.0,
+  "mode": "live",
+  "scenario": null,
+  "bundle_trained_on_real": true,
+  "bundle_deploy_ok": false,
+  "git_sha": "",
+  "shock": null
+}

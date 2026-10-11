@@ -1,0 +1,27 @@
+{
+  "tag": "spoof_layering/bh",
+  "variant": "bh",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 3,
+  "equity_start": 100000.0,
+  "equity_end": 99984.64878994809,
+  "ret_bps": -1.5351210051917086,
+  "halted": false,
+  "max_dd_bps": 7.999431787867797,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 6,
+  "fees": 1.1985847374685537,
+  "avg_slippage_bps": -1.0602226945204372,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD    2.0          3931.88 -68.51\nETH/USD    2.0          4038.05  37.65\nSPY        2.0          4015.91  15.51",
+  "scenario": "spoof_layering",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 1440,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

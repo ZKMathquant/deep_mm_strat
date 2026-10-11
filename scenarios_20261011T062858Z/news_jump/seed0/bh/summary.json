@@ -1,0 +1,27 @@
+{
+  "tag": "news_jump/bh",
+  "variant": "bh",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 3,
+  "equity_start": 100000.0,
+  "equity_end": 100089.54789625645,
+  "ret_bps": 8.954789625645887,
+  "halted": false,
+  "max_dd_bps": 7.313490557494515,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 6,
+  "fees": 1.2090756971953622,
+  "avg_slippage_bps": -1.0602226945204372,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD    2.0          3955.90 -44.50\nETH/USD    2.0          4081.85  81.45\nSPY        2.0          4053.00  52.60",
+  "scenario": "news_jump",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 840,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

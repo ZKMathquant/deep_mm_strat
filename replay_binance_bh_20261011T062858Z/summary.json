@@ -1,0 +1,26 @@
+{
+  "tag": "replay_binance",
+  "variant": "bh",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD"
+  ],
+  "cycles": 721,
+  "n_orders": 2,
+  "equity_start": 100000.0,
+  "equity_end": 100001.20404844593,
+  "ret_bps": 0.1204048445924144,
+  "halted": false,
+  "max_dd_bps": 0.7197788868143107,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 4,
+  "fees": 0.8002004248870809,
+  "avg_slippage_bps": 0.009603724226805754,
+  "notional_per_symbol": 2000.0,
+  "mode": "replay",
+  "scenario": null,
+  "bundle_trained_on_real": true,
+  "bundle_deploy_ok": false,
+  "git_sha": "",
+  "shock": null
+}

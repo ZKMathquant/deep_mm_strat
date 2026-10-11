@@ -1,0 +1,27 @@
+{
+  "tag": "calm_control/micro",
+  "variant": "micro",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 339,
+  "equity_start": 100000.0,
+  "equity_end": 99941.01393663898,
+  "ret_bps": -5.8986063361021746,
+  "halted": false,
+  "max_dd_bps": 10.256296596556785,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 342,
+  "fees": 68.00239052793263,
+  "avg_slippage_bps": 0.4981561946154366,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD  122.0        243964.53 -59.87\nETH/USD   87.0        172051.93  34.73\nSPY      133.0        264007.44 -33.85",
+  "scenario": "calm_control",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 720,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

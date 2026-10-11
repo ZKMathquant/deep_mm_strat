@@ -1,0 +1,27 @@
+{
+  "tag": "flash_crash/micro",
+  "variant": "micro",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 321,
+  "equity_start": 100000.0,
+  "equity_end": 99989.45670678173,
+  "ret_bps": -1.0543293218279182,
+  "halted": false,
+  "max_dd_bps": 5.895856024873501,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 324,
+  "fees": 64.405386209299,
+  "avg_slippage_bps": 0.37650008659954426,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD  116.0        231978.90 -44.30\nETH/USD   83.0        164054.21  37.80\nSPY      125.0        248020.75  -4.05",
+  "scenario": "flash_crash",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 864,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

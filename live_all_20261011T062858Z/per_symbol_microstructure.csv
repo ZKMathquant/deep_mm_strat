@@ -1,0 +1,4 @@
+symbol,spread_bps,qi_abs,kinetic_energy,temperature,hawkes_ratio,turbulent_frac,time_in_mkt
+BTC/USD,2.7462,0.0032,0.113,-1.8712,-0.2474,0.693,0.0
+ETH/USD,3.1016,0.0052,0.1849,-1.3454,-0.4497,0.7282,0.0
+SOL/USD,8.2725,0.146,0.4071,-0.2048,-0.4429,0.8087,0.0

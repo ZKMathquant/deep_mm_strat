@@ -1,0 +1,4 @@
+segment,minutes,spread_bps,qi_abs,kinetic_energy,temperature,hawkes_ratio,entropy,vacuum,turbulent_frac,time_in_mkt,avg_pair_corr,eff_bets_returns,eff_n_pos,gross_frac,div_ratio
+1/3,0-20,0.0192,0.4814,0.0774,-1.8274,0.0298,0.0,0.0041,0.2941,0.0,0.544,1.7096,,0.0,
+2/3,20-40,0.0192,0.5883,0.1102,-1.973,0.0796,0.0,0.1797,0.0747,0.0,0.4646,1.7665,,0.0,
+3/3,40-60,0.0192,0.5692,0.1012,-1.3132,0.0804,0.0,0.0714,0.0208,0.0,0.7025,1.496,,0.0,

@@ -1,0 +1,26 @@
+{
+  "tag": "replay_binance",
+  "variant": "gated",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD"
+  ],
+  "cycles": 721,
+  "n_orders": 0,
+  "equity_start": 100000.0,
+  "equity_end": 100000.0,
+  "ret_bps": 0.0,
+  "halted": false,
+  "max_dd_bps": 0.0,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 0,
+  "fees": 0.0,
+  "avg_slippage_bps": null,
+  "notional_per_symbol": 2000.0,
+  "mode": "replay",
+  "scenario": null,
+  "bundle_trained_on_real": true,
+  "bundle_deploy_ok": false,
+  "git_sha": "",
+  "shock": null
+}

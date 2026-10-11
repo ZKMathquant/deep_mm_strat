@@ -1,0 +1,27 @@
+{
+  "tag": "alpha_decay/gated",
+  "variant": "gated",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 0,
+  "equity_start": 100000.0,
+  "equity_end": 100000.0,
+  "ret_bps": 0.0,
+  "halted": false,
+  "max_dd_bps": 0.0,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 0,
+  "fees": 0.0,
+  "avg_slippage_bps": null,
+  "_pnl_table": "",
+  "scenario": "alpha_decay",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 720,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}
