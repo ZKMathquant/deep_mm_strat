@@ -1,0 +1,7 @@
+asset,venue,sigma_H_bps,spread_bps
+BTC,binance,1.4068,0.0012
+BTC,coinbase,1.572,0.0041
+BTC,kraken,1.4204,0.0118
+ETH,binance,1.9701,0.0373
+ETH,coinbase,2.0265,0.1048
+ETH,kraken,1.9304,0.0374
