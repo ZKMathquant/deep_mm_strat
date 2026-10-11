@@ -1,0 +1,16 @@
+name: ci
+on: {push: {branches: [main]}, pull_request: {}}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: MM_NET=0 pytest -q tests
+      - name: Smoke - train bundle (synthetic) and replay two shock scenarios
+        run: |
+          MM_NET=0 python scripts/train_bundle.py --force-synthetic --out bundle.json
+          MM_NET=0 python scripts/run_scenarios.py --fast --scenarios flash_crash,null_control --variants gated,bh --out runs/ci_smoke

@@ -1,0 +1,23 @@
+{
+  "tag": "flash_crash/gated",
+  "variant": "gated",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1000,
+  "n_orders": 2,
+  "equity_start": 100000.0,
+  "equity_end": 100000.09149465601,
+  "ret_bps": 0.009149465600710727,
+  "halted": false,
+  "max_dd_bps": 0.053020804103289264,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "scenario": "flash_crash",
+  "seed": 0,
+  "shock_start": 500,
+  "shock_end": 644,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

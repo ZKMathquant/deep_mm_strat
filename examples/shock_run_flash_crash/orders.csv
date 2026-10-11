@@ -1,0 +1,3 @@
+id,symbol,side,notional,status,cycle,score_bps,p_calm,spread_bps,target
+replay-1-909,BTC/USD,buy,2000.0,queued,910,11.528928675592741,0.9956006894645972,0.08225729912889479,1.0
+replay-1-915,BTC/USD,sell,2000.0,queued,916,5.119330515458761,0.9984766696128229,0.0822458508403129,0.0

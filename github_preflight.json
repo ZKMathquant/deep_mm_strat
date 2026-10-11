@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "repo": "ZKMathquant/deep_mm_strat",
+  "checks": [
+    {
+      "check": "GH_TOKEN / GH_REPO present",
+      "ok": true,
+      "detail": "repo = ZKMathquant/deep_mm_strat",
+      "fix": ""
+    },
+    {
+      "check": "token valid",
+      "ok": true,
+      "detail": "authenticated as ZKMathquant; type = classic PAT",
+      "fix": ""
+    },
+    {
+      "check": "classic scope: repo",
+      "ok": true,
+      "detail": "scopes = ['repo', 'workflow']",
+      "fix": "regenerate the classic token with the `repo` scope"
+    },
+    {
+      "check": "classic scope: workflow",
+      "ok": true,
+      "detail": "needed to push .github/workflows/*",
+      "fix": "regenerate the classic token with the `workflow` scope too"
+    },
+    {
+      "check": "repo exists + push permission",
+      "ok": true,
+      "detail": "ZKMathquant/deep_mm_strat: push=True",
+      "fix": "grant the token write access (fine-grained: select this repo, Contents = Read and write)"
+    },
+    {
+      "check": "write test (branch + workflow file)",
+      "ok": true,
+      "detail": "pushed a throwaway branch incl. .github/workflows file",
+      "fix": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+name: research
+# Weekly research bundle (no keys): exchange-timestamp lead-lag on recorded sessions, break-even/data-length tables, robustness suite over synthetic markets, capacity study, optional Binance-Vision history.
+on:
+  schedule: [{cron: "0 4 * * 3"}]
+  workflow_dispatch:
+    inputs:
+      robust_n: {description: "number of synthetic markets (paper scale = 3000, hours)", default: "400"}
+      fetch_historical: {description: "true = also download Binance Vision history (klines1s)", default: "false"}
+concurrency: {group: research, cancel-in-progress: false}
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions: {contents: write}
+    env: {MM_NET: "1"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements.txt && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: |
+          git fetch origin data 2>/dev/null && git checkout origin/data -- sessions 2>/dev/null && rm -rf data/sessions/collected && mv sessions data/sessions/collected || echo "no data branch yet; seed sessions only"
+          python scripts/leadlag_real.py --dirs data/sessions --out out/research/leadlag --max-lag 1.5 --lag-step 0.05
+          python scripts/theory_report.py --dirs data/sessions --out out/research/theory
+          python scripts/capacity_study.py --out out/research/capacity --seq-epochs 6
+          python scripts/robust_suite.py --n "${{ inputs.robust_n || '400' }}" --n-train 60 --seq-epochs 6 --out out/research/robust
+          if [ "${{ inputs.fetch_historical }}" = "true" ]; then python scripts/fetch_historical.py --kind klines1s --days 7 --out out/research/historical || true; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "research-${{ github.run_id }}", path: out/research, retention-days: 90}
+      - uses: ./.github/actions/push-branch
+        if: always()
+        with: {branch: runs, source: out/research, dest: "research_${{ github.run_id }}", message: "research ${{ github.run_id }}", ledger: "false"}

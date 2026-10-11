@@ -1,0 +1,50 @@
+name: historical
+# ACTION 2 of 2 -- HISTORICAL / SIMULATED runs: replay of recorded REAL L2 sessions + injected market-shock scenarios (flash crash, liquidity drought, news jump,
+# vol-regime shift, trend burst, spoofing, toxic flow, alpha decay, controls) + the gate study. Needs no keys; runs any time (weekends, nights).
+# Same per-run outputs as live: orders, microstructure series, window-segment tables, diversification tables/plots, REPORT.md -> `runs` branch + artifact + ledger.
+on:
+  schedule: [{cron: "30 2 * * *"}, {cron: "0 6 * * 1"}]
+  workflow_dispatch:
+    inputs:
+      scenarios: {default: "all"}
+      seeds: {default: "0,1,2"}
+      fee_bps: {default: "1.0"}
+      gate_study: {description: "true = also run the gate study (slow)", default: "false"}
+concurrency: {group: historical, cancel-in-progress: false}
+jobs:
+  replay-and-scenarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions: {contents: write}
+    env:
+      MM_NET: "0"
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      DISCORD_WEBHOOK_PNL: ${{ secrets.DISCORD_WEBHOOK_PNL }}
+      DISCORD_WEBHOOK_ALERTS: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: |
+          git fetch origin data 2>/dev/null && git checkout origin/data -- sessions 2>/dev/null && rm -rf data/sessions/collected && mv sessions data/sessions/collected || echo "no data branch yet; seed sessions only"
+          python scripts/train_bundle.py --out bundle.json
+      - name: Replay recorded real sessions, every venue and policy variant
+        run: |
+          for V in coinbase kraken binance; do for P in gated micro bh; do
+            python scripts/run_session.py --mode replay --venue $V --variant $P --fee-bps ${{ inputs.fee_bps || '1.0' }} --notify --out runs/replay_${V}_${P}_${{ github.run_id }} || true
+          done; done
+      - name: Shock-scenario suite
+        run: python scripts/run_scenarios.py --scenarios "${{ inputs.scenarios || 'all' }}" --seeds "${{ inputs.seeds || '0' }}" --fee-bps "${{ inputs.fee_bps || '1.0' }}" --out runs/scenarios_${{ github.run_id }}
+      - name: Gate study (weekly or on request)
+        if: github.event.schedule == '0 6 * * 1' || inputs.gate_study == 'true'
+        run: python scripts/gate_study.py --out runs/gate_study_${{ github.run_id }}
+      - name: Job summary
+        if: always()
+        run: cat runs/scenarios_${{ github.run_id }}/suite_summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "historical-${{ github.run_id }}", path: runs/, retention-days: 90}
+      - uses: ./.github/actions/push-branch
+        if: always()
+        with: {branch: runs, source: runs, dest: ".", message: "historical ${{ github.run_id }}", ledger: "true"}

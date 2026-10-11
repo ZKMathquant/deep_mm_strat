@@ -1,0 +1,26 @@
+name: push-branch
+description: Publish a folder to a (possibly orphan) branch with rebase-retry, so concurrent workflows do not clobber each other.
+inputs:
+  branch: {description: target branch, required: true}
+  source: {description: folder to publish, required: true}
+  dest: {description: sub-folder inside the branch, default: "."}
+  message: {description: commit message, default: "update"}
+  ledger: {description: "true = rebuild ledger.csv + INDEX.md over the whole branch", default: "false"}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        BR="${{ inputs.branch }}"; SRC="${{ inputs.source }}"; DEST="${{ inputs.dest }}"
+        [ -d "$SRC" ] || { echo "nothing to publish at $SRC"; exit 0; }
+        TMP="$(mktemp -d)"; cp -r "$SRC"/. "$TMP/"; cp scripts/update_ledger.py "$TMP.ledger.py" 2>/dev/null || true
+        git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git fetch origin "$BR" 2>/dev/null || true
+        if git rev-parse --verify "origin/$BR" >/dev/null 2>&1; then git checkout -q -B "$BR" "origin/$BR"
+        else git checkout -q --orphan "$BR"; git rm -rf -q . 2>/dev/null || true; fi
+        mkdir -p "$DEST"; cp -r "$TMP"/. "$DEST"/
+        if [ "${{ inputs.ledger }}" = "true" ] && [ -f "$TMP.ledger.py" ]; then python3 "$TMP.ledger.py" .; fi
+        git add -A; git commit -q -m "${{ inputs.message }}" || { echo "no changes"; exit 0; }
+        for i in 1 2 3 4; do git push -q origin "$BR" && exit 0; git pull -q --rebase origin "$BR" || true; sleep $((i*3)); done
+        echo "push failed after retries"; exit 1

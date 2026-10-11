@@ -1,0 +1,44 @@
+# Theory (statements, proofs, and what is NOT claimed)
+
+**Status:** Lemma 1-2, Theorem 1, Theorem 3 and Proposition 4 are elementary and proved below; Theorem 1 and the closed forms are also checked by Monte-Carlo in `tests/test_repo.py`. Theorem 5 is a *composition* of known online-learning results (cite-check every reference before submission; I could not verify them here). The proofs have not been peer-reviewed. All results are for a **stylised i.i.d. benchmark**; real order-flow is autocorrelated and the policies in the experiments use holding rules, so the theory predicts *structure and orders of magnitude*, not exact PnL.
+
+## 0. Model
+Per step: regime R in {1..K}, P(R=k)=w_k, i.i.d. over steps. Standardised score z ~ N(0,1), independent of R. Return r = beta_k z + sigma_k eps (eps independent, mean 0). Gate G in {0,1} observes only the regime: P(G=1|R=k)=g_k. Cost c_k per unit of absolute position change in regime k. Policy a = sgn(z) 1{|z|>theta} G, no holding. Notation: p(theta)=P(|z|>theta)=2*Phibar(theta); m(theta)=E[|z|1{|z|>theta}]=2*phi(theta); lambda(theta)=E[|z| | |z|>theta]=phi/Phibar; kappa=sum_k w_k g_k (coverage); Cov_w(x,y)=sum w x y - (sum w x)(sum w y).
+
+**Lemma 1 (gross).** E[a r] = m(theta) sum_k w_k g_k beta_k. *Proof.* Condition on (R,G): E[sgn(z)1{|z|>theta}(beta_k z + sigma_k eps)] = beta_k E[|z|1{|z|>theta}] since eps is independent with mean 0. Integrate: E[|z|1{|z|>theta}] = 2 int_theta^inf z phi(z)dz = 2 phi(theta). []
+
+**Lemma 2 (turnover cost).** With q_k = p g_k and qbar = sum w_k q_k:  E[c_R |a_t - a_{t-1}|] = sum_k w_k c_k (q_k + qbar - q_k qbar). *Proof.* Given R_t=k, a_t != 0 w.p. q_k; a_{t-1} is independent with P(a_{t-1} != 0)=qbar and a symmetric sign. |a_t - a_{t-1}| equals 1 if exactly one is non-zero; if both are non-zero it is 0 or 2 with probability 1/2 each (independent symmetric signs), i.e. 1 in expectation. Sum: q_k(1-qbar)+(1-q_k)qbar+q_k qbar. []
+
+## Theorem 1 (exact decomposition of a gate's gain against random abstention)
+Let R_kappa be the policy with the same theta whose gate ignores the regime (g_k = kappa for all k). Then
+  Net(G) - Net(R_kappa) = **m(theta) Cov_w(g, beta)**  -  **(1 - p kappa) p Cov_w(g, c)**
+(selection term) and (cost-avoidance term).
+*Proof.* Gross difference: m(sum w g beta - kappa sum w beta) = m Cov_w(g,beta) by Lemma 1. Both policies have qbar = p kappa, so by Lemma 2 the cost difference is sum_k w_k c_k (1-qbar)(q_k - qbar) = (1-p kappa) p sum_k w_k c_k (g_k - kappa) = (1-p kappa) p Cov_w(g,c). Net = gross - cost. []
+**Corollaries.** (i) If beta = 0 the gross difference is *exactly* zero for every gate; any net gain equals -(1-p kappa) p Cov_w(g,c), i.e. cost avoidance, positive iff the gate avoids costly regimes. (ii) For two gates at equal coverage: Net(G)-Net(G') = m Cov_w(g-g', beta) - (1-p kappa) p Cov_w(g-g', c). A physics-state gate therefore beats a spread-only gate *as a signal selector* iff Cov_w(g_sm - g_sp, beta) > 0. (iii) A gate can raise net PnL while lowering gross PnL (it trades less in expensive states).
+*Empirical counterpart:* the beta-sweep (net vs gross gate-minus-random differences) and `scripts/gate_study.py`.
+
+## Theorem 2 (detectability of a gate effect)
+Let Delta_hat be the mean of the paired per-step PnL difference of two policies over n steps, with long-run variance V (stationary, alpha-mixing). Then sqrt(n)(Delta_hat - Delta) => N(0, V), so the minimum detectable effect at level alpha and power 1-beta is MDE = (z_{1-alpha/2}+z_{1-beta}) sqrt(V/n), and n_req = (z_{1-alpha/2}+z_{1-beta})^2 V / Delta^2. With block dependence V = sigma^2(1+2 sum_k rho_k) =: sigma^2 n/n_eff. *Proof.* CLT for mixing sequences + Slutsky with a consistent (block-bootstrap/HAC) estimate of V. [] (Functions: `mmlab.theory.mde / n_required / effective_n`.) Real-data use: 6 test sessions gave MDE ~ 0.010 bps/step for the gross gate-vs-random effect; a 0.004 bps/step effect would need ~6x more test data.
+
+## Theorem 3 (IC-PnL gap, break-even, certifiability)
+Single regime. H-step return r_H = rho sigma_H z + sigma_H sqrt(1-rho^2) eps, trade when |z|>theta, hold H steps, round-trip cost c_rt. Then
+ (a) expected net per trade = rho sigma_H lambda(theta) - c_rt;  break-even IC rho*(theta) = c_rt / (sigma_H lambda(theta)); if c_rt/sigma_H >= lambda(theta) no IC <= 1 is profitable at that theta.
+ (b) a one-sided test of positive mean net PnL per trade needs n(theta) <= ((z_alpha+z_power)/(rho lambda(theta) - c_rt/sigma_H))^2 trades, hence T*(theta) = H n(theta)/p(theta) grid steps of data (non-overlapping holds), T* = min over theta.
+*Proof.* (a) E[|z| | |z|>theta]=lambda and E[sgn(z) z]=|z|. (b) the per-trade PnL has standard deviation sigma_H sqrt(rho^2 Var(|z| | |z|>theta) + 1 - rho^2) <= sigma_H because a tail-truncated normal has variance <= 1; apply the normal-approximation sample-size formula; trades arrive at rate p/H per step. []
+**Consequence (numbers in `docs/results/theory/`).** Measured 60-s volatility of BTC is 1.5-1.8 bps and quoted spreads are 0.001-0.012 bps, so at zero fees an IC of 0.05 is certifiable in ~2-3 days of 5-s data and IC 0.02 needs 14-26 days; at >= 1 bp/side fees the round trip exceeds one-sigma of the 60-s move (c/sigma >= 1.1) and **no IC <= 0.2 is profitable at any threshold <= 3.5 sigma**. This is the "predictable is not tradable" statement, with its quantitative boundary.
+
+## Proposition 4 (a richer model class absorbs the gate)
+Let F be a class of x-measurable policies containing the population-optimal cost-aware policy pi*, and let the gate be a function of the features x. Then for any learned policies, Net(gated learned) - Net(ungated learned) <= V(pi*) - Net(ungated learned) = eps_est(F, n), the ungated learner's excess value. *Proof.* A gated learned policy is x-measurable, so its value is <= V(pi*). [] The gate's *population* value is therefore zero and any realised gain is bounded by estimation error, which shrinks with n and capacity. Prediction tested in `scripts/capacity_study.py` (exploratory, 2 seeds): the gross gate gain falls to ~0 at 20k training steps for ridge, GBM and the deep sequence model, while a net gain from cost avoidance remains.
+
+## Theorem 5 (cost-aware blocked specialists: switching deep models by realised profitability)
+Experts i=1..N output positions a_{i,t} in [-1,1]; optional masks m_{i,t} in {0,1} (a *specialist* is awake where the regime gate says so; asleep = cash), masked position m a. Per-step payoff |pi| <= Pi including cost; each unit of position change costs <= c. The meta-learner uses blocks of length B, runs Hedge on block payoffs (range 2B Pi), draws an expert from the Hedge distribution at each block start and plays its masked positions. Then the expected regret against the best fixed masked expert is
+   <= Pi sqrt(2 T B ln N) + 2 c T / B,
+minimised at B* = (4c / (Pi sqrt(2 ln N)))^{2/3} T^{1/3}, giving O(T^{2/3}) (blocking trick of Merhav-Ordentlich-Seroussi-Weinberger 2002). With fixed-share mixing the guarantee extends to the best sequence of experts with S switches (Herbster-Warmuth 1998); with masks it is the specialists setting of Freund-Schapire-Singer-Warmuth 1997.
+*Proof sketch.* Hedge on n = T/B rounds with payoff range 2B Pi has regret <= B Pi sqrt(2 n ln N) = Pi sqrt(2 T B ln N); switching at most n times costs <= 2c each (|delta position| <= 2). Add. []
+**Not claimed:** new regret rates; guarantees for the mixture/lazy variants used in `mmlab.meta` (they are practical heuristics); any guarantee with market impact (price-taker assumption).
+
+## What the paper's theory contribution is, honestly
+The *new* parts are the exact gain decomposition (Theorem 1) with its null/spread-gate corollaries, its pairing with a detectability analysis (Theorems 2-3) that turns measured spreads/volatility into data-length requirements, and the formulation of regime-gated model switching as cost-aware blocked specialists (Theorem 5). Each ingredient is classical; novelty is in the combination and in the empirical protocol (positive/negative controls, gross-vs-net split, random-abstention test). Expect reviewers to ask for: tighter/lazy switching bounds (Shrinking-Dartboard-type), dependence-robust versions of Lemma 2, and real-data validation of the break-even map.
+
+## References to cite-check
+Herbster & Warmuth 1998 (Tracking the best expert); Freund, Schapire, Singer, Warmuth 1997 (specialists); Merhav, Ordentlich, Seroussi, Weinberger 2002 (loss functions with memory); Hayashi & Yoshida 2005; Hoffmann, Rosenbaum, Yoshida 2013 (lead-lag); Cont, Kukanov, Stoikov 2014 (order-flow imbalance); Zhang, Zohren, Roberts 2019 (DeepLOB); El-Yaniv & Wiener 2010 and Geifman & El-Yaniv 2017 (selective prediction); Garleanu & Pedersen 2013 (trading with costs); Bailey & Lopez de Prado 2014 (deflated Sharpe); Politis & Romano 1994 (stationary bootstrap); Briola, Bartolucci, Aste 2025.

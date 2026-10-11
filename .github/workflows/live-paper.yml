@@ -1,0 +1,62 @@
+name: live-paper
+# ACTION 1 of 2 -- LIVE paper trading on Alpaca PAPER. Every run saves orders, microstructure time series, window-segment tables, diversification tables,
+# plots and REPORT.md to the `runs` branch (browsable, with ledger.csv/INDEX.md over ALL runs) and as a 90-day workflow artifact.
+#   * equities job: weekday cron at 13:35 and 14:35 UTC (covers EDT and EST); exits cleanly without trading if the market is closed; capped to time-to-close - 5 min
+#   * crypto job:   every 6 h, 24/7 (Alpaca crypto trades around the clock) -- this is the one that runs when US equities are closed
+# GitHub cron is UTC-only and may start 5-30 minutes late.
+on:
+  schedule:
+    - cron: "35 13 * * 1-5"
+    - cron: "35 14 * * 1-5"
+    - cron: "10 1,7,13,19 * * *"
+  workflow_dispatch:
+    inputs:
+      universe: {description: "equities | crypto | all", default: "all"}
+      minutes: {description: "session length", default: "55"}
+      variant: {description: "gated | thr | micro | bh", default: "gated"}
+      no_edge_filter: {description: "true = trade even if predicted edge < costs (activity / plumbing run)", default: "false"}
+      crypto_fee_bps: {description: "per-side crypto fee the edge filter assumes (live-account taker tier = 25; paper fee treatment is undocumented -> try 0)", default: "25"}
+concurrency: {group: live-paper, cancel-in-progress: false}
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    permissions: {contents: write}
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      DISCORD_WEBHOOK_ORDERS: ${{ secrets.DISCORD_WEBHOOK_ORDERS }}
+      DISCORD_WEBHOOK_PNL: ${{ secrets.DISCORD_WEBHOOK_PNL }}
+      DISCORD_WEBHOOK_ALERTS: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+      MM_NET: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Decide universe from the trigger
+        id: u
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then U="${{ inputs.universe }}";
+          elif [ "${{ github.event.schedule }}" = "10 1,7,13,19 * * *" ]; then U="crypto"; else U="equities"; fi
+          echo "universe=$U" >> "$GITHUB_OUTPUT"
+      - name: Pull recorded real sessions (if the data branch exists)
+        run: |
+          git fetch origin data 2>/dev/null && git checkout origin/data -- sessions 2>/dev/null && rm -rf data/sessions/collected && mv sessions data/sessions/collected || echo "no data branch yet; seed sessions only"
+      - name: Train bundle (real sessions if >=4, else synthetic and FLAGGED in every summary)
+        run: python scripts/train_bundle.py --out bundle.json
+      - name: Live paper session (+ report, plots, diversification tables)
+        run: |
+          FLAG=""; [ "${{ inputs.no_edge_filter }}" = "true" ] && FLAG="--no-edge-filter"
+          python scripts/run_session.py --mode live --universe "${{ steps.u.outputs.universe }}" --require-open \
+            --minutes "${{ inputs.minutes || '55' }}" --variant "${{ inputs.variant || 'gated' }}" --crypto-fee-bps "${{ inputs.crypto_fee_bps || '25' }}" --notify $FLAG --out "runs/live_${{ steps.u.outputs.universe }}_${{ github.run_id }}"
+      - name: Job summary
+        if: always()
+        run: for f in runs/*/REPORT.md; do head -60 "$f" >> "$GITHUB_STEP_SUMMARY"; done || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "live-${{ github.run_id }}", path: runs/, retention-days: 90}
+      - uses: ./.github/actions/push-branch
+        if: always()
+        with: {branch: runs, source: runs, dest: ".", message: "live paper ${{ github.run_id }}", ledger: "true"}

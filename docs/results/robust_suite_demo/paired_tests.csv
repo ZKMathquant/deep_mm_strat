@@ -1,0 +1,7 @@
+contrast,mean_diff,mean_lo,mean_hi,tail_diff,tail_lo,tail_hi
+META hedge (all) vs static validated pick,-0.0027,-0.0305,0.0251,0.195,0.1104,0.291
+META hedge (gated pool) vs static validated pick,-0.1007,-0.1677,-0.0396,0.3004,0.218,0.3942
+deep seq GATED vs deep seq ungated,-0.0936,-0.1592,-0.034,0.2635,0.1818,0.3549
+ridge GATED vs ridge ungated,-0.0448,-0.106,0.0089,0.2882,0.2217,0.3485
+FQI-RL vs threshold rule (M2),0.0933,0.0647,0.122,0.1449,0.0741,0.211
+deep seq vs ridge (ungated),0.0646,0.0352,0.0922,0.0242,-0.075,0.1244

@@ -1,0 +1,23 @@
+name: collect-lob
+# Builds the REAL dataset the research needs: ~50 min of Coinbase/Kraken/Binance L2 books + aggressor trades per run, appended to the `data` branch.
+# Public repos: unlimited Actions minutes. Private repos: 2,000 free min/month ~ 40 runs -> lower the cron frequency.
+on:
+  schedule: [{cron: "20 */6 * * *"}]
+  workflow_dispatch:
+    inputs: {minutes: {default: "50"}}
+concurrency: {group: collect-lob, cancel-in-progress: false}
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: MM_NET=1 python scripts/collect_lob.py --minutes "${{ inputs.minutes || '50' }}" --out out/sessions
+      - uses: actions/upload-artifact@v4
+        with: {name: "sessions-${{ github.run_id }}", path: out/sessions, retention-days: 30}
+      - uses: ./.github/actions/push-branch
+        with: {branch: data, source: out/sessions, dest: sessions, message: "L2 sessions ${{ github.run_id }}"}
