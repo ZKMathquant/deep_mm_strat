@@ -5,7 +5,7 @@ from . import lab as L
 
 def coverage_study(A, B, coverages=(0.1, 0.2, 0.3, 0.5, 0.7, 1.0), n_boot=600, seed=7):
     PA = [L.prepare_dataset(d) for d in A]; PB = [L.prepare_dataset(d) for d in B]; sysm = L.fit_system(PA, verbose=False, with_rl=False)
-    mn = "M2_ridge_base+statmech"; m = sysm["models"][mn]; pol = sysm["policies"][mn]; theta = pol["thr"]["theta"]; sigma = pol["sigma"]; rm = sysm["regime"]; m3 = sysm["models"].get("M3_hgb_base+statmech")
+    mn = "M2_ridge_base+statmech"; m = sysm["models"][mn]; pol = sysm["policies"][mn]; theta = pol["thr"]["theta"] if pol["thr"]["theta"] < 1e5 else 1.0; sigma = pol["sigma"]; rm = sysm["regime"]; m3 = sysm["models"].get("M3_hgb_base+statmech")
     rows, series = [], {}; r = np.random.default_rng(seed)
     for P in PB:
         lo_p, hi_p = P["blocks"]["policy"]; lo, hi = P["blocks"]["test"]; d = P["df"].iloc[lo:hi].reset_index(drop=True); sc = m.predict(P["Z"]); pc = rm.p_calm(P["Z"]); spr = P["X"]["spread_rel"].values

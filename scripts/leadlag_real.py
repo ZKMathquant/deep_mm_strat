@@ -3,7 +3,7 @@ import _boot, argparse, gzip, os, pickle, glob
 import numpy as np, pandas as pd
 from mmlab import leadlag as LL
 ap = argparse.ArgumentParser(); ap.add_argument("--dirs", nargs="+", default=["data/sessions"]); ap.add_argument("--out", default="runs/leadlag"); ap.add_argument("--max-lag", type=float, default=8.0); ap.add_argument("--lag-step", type=float, default=0.25); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-files = [f for d in a.dirs for f in glob.glob(os.path.join(d, "**", "lob_*.pkl*"), recursive=True)]; recs = []
+files = [f for d in a.dirs for f in glob.glob(os.path.join(d, "**", "lob_*.pkl*"), recursive=True) if os.path.isfile(f) and not f.endswith(".json")]; recs = []
 for f in files:
     b = os.path.basename(f).replace(".gz", "")[:-4].split("_"); v, sym, ep = b[1], b[2], int(b[3]); asset = "BTC" if sym.startswith(("BTC", "XBT")) else "ETH"
     snaps, trades = pickle.load((gzip.open if f.endswith(".gz") else open)(f, "rb")); tr = pd.DataFrame(trades)

@@ -6,8 +6,17 @@ from . import publish as P
 def normalize_repo(s):
     s = (s or "").strip(); s = re.sub(r"^(https?://(www\.)?github\.com/|git@github\.com:)", "", s); s = re.sub(r"\.git$", "", s).strip("/"); return s
 
-def _delete_branch(url, branch, token=None):
+def _branch_exists(url, branch, token=None):
+    tmp = tempfile.mkdtemp(); P._git(["init", "-q"], tmp); P._git(["remote", "add", "origin", url], tmp, token); out = P._git(["ls-remote", "--heads", "origin", branch], tmp, token, check=False); shutil.rmtree(tmp, ignore_errors=True); return "refs/heads/" in out
+
+def _delete_branch(url, branch, token=None, repo=None, api="https://api.github.com"):
+    """Delete the throwaway branch; verify it is gone; fall back to the REST API. Returns True if gone."""
     tmp = tempfile.mkdtemp(); P._git(["init", "-q"], tmp); P._git(["remote", "add", "origin", url], tmp, token); P._git(["push", "-q", "origin", "--delete", branch], tmp, token, check=False); shutil.rmtree(tmp, ignore_errors=True)
+    if not _branch_exists(url, branch, token) : return True
+    if repo and token:
+        try: requests.delete(f"{api}/repos/{repo}/git/refs/heads/{branch}", headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}, timeout=20)
+        except Exception: pass
+    return not _branch_exists(url, branch, token)
 
 def preflight(repo, token, api="https://api.github.com", write_test=True, url=None):
     """Returns list of dict(check, ok, detail, fix). Critical = every check with ok False."""
@@ -38,7 +47,7 @@ def preflight(repo, token, api="https://api.github.com", write_test=True, url=No
     except Exception as e: add("repo lookup", False, type(e).__name__)
     if write_test and exists:
         u = url or P.remote_url(repo, token); tmp = tempfile.mkdtemp(); os.makedirs(f"{tmp}/.github/workflows"); open(f"{tmp}/ping.txt", "w").write("preflight\n"); open(f"{tmp}/.github/workflows/preflight.yml", "w").write("name: preflight\non: workflow_dispatch\njobs: {}\n")
-        try: P.push_dir_to_branch(tmp, "mm-preflight", u, message="preflight", ledger=False, retries=1, token=token); add("write test (branch + workflow file)", True, "pushed a throwaway branch incl. .github/workflows file"); _delete_branch(u, "mm-preflight", token)
+        try: P.push_dir_to_branch(tmp, "mm-preflight", u, message="preflight", ledger=False, retries=1, token=token); gone = _delete_branch(u, "mm-preflight", token, repo, api); add("write test (branch + workflow file)", True, "pushed a throwaway branch incl. .github/workflows file" + ("; branch deleted again" if gone else "; WARNING: could not delete branch mm-preflight -> delete it by hand (git push origin --delete mm-preflight)"))
         except RuntimeError as e:
             m = str(e); wf = "workflow" in m.lower()
             add("write test (branch + workflow file)", False, m[-200:], "token lacks the `workflow` permission (classic: add scope `workflow`; fine-grained: Workflows = Read and write)" if wf else "token cannot write contents (fine-grained: Contents = Read and write; classic: scope `repo`)")

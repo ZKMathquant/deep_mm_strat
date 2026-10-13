@@ -2,7 +2,7 @@ name: collect-lob
 # Builds the REAL dataset the research needs: ~50 min of Coinbase/Kraken/Binance L2 books + aggressor trades per run, appended to the `data` branch.
 # Public repos: unlimited Actions minutes. Private repos: 2,000 free min/month ~ 40 runs -> lower the cron frequency.
 on:
-  schedule: [{cron: "20 */6 * * *"}]
+  schedule: [{cron: "20 3 * * *"}]      # daily (private repos: ~50 min/day = ~1,500 of the 2,000 free min/month; public repos: raise to every 6 h)
   workflow_dispatch:
     inputs: {minutes: {default: "50"}}
 concurrency: {group: collect-lob, cancel-in-progress: false}

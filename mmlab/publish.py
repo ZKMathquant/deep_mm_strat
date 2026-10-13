@@ -74,3 +74,20 @@ def configure_actions(repo, token, api="https://api.github.com"):
         try: out[nm] = requests.put(url, headers=H, json=body, timeout=20).status_code
         except Exception as e: out[nm] = type(e).__name__
     return out
+
+
+def prune_runs_branch(url, branch="runs", keep=30, token=None, dry_run=False):
+    """Keep only the newest `keep` push batches (by first-add commit time) of top-level run folders, rebuild ledger/INDEX, and force-push ONE squashed orphan commit so old blobs become unreachable."""
+    ledger_script = Path(__file__).resolve().parent.parent / "scripts" / "update_ledger.py"; tmp = tempfile.mkdtemp(); _git(["init", "-q"], tmp); _git(["remote", "add", "origin", url], tmp, token)
+    _git(["fetch", "-q", "origin", branch], tmp, token); _git(["checkout", "-q", "-B", branch, "FETCH_HEAD"], tmp, token)
+    log = _git(["log", "--diff-filter=A", "--name-only", "--format=@%ct"], tmp, token); first = {}; ts = None
+    for ln in log.splitlines():
+        if ln.startswith("@"): ts = int(ln[1:])
+        elif ln.strip() and "/" in ln:
+            top = ln.split("/")[0]; first[top] = min(first.get(top, ts), ts)
+    batches = sorted(set(first.values()), reverse=True); keep_batches = set(batches[:keep]); drop = sorted(d for d, t in first.items() if t not in keep_batches and os.path.isdir(os.path.join(tmp, d)))
+    if dry_run or not drop: shutil.rmtree(tmp, ignore_errors=True); return dict(removed=drop, kept_batches=len(keep_batches), pushed=False)
+    for d in drop: shutil.rmtree(os.path.join(tmp, d), ignore_errors=True)
+    if ledger_script.exists(): subprocess.run([sys.executable, str(ledger_script), tmp], capture_output=True)
+    _git(["checkout", "-q", "--orphan", "squashed"], tmp, token); _git(["add", "-A"], tmp, token); _git(["commit", "-q", "-m", f"prune: keep newest {keep} batches, removed {len(drop)} run folders"], tmp, token)
+    _git(["push", "-q", "--force", "origin", f"squashed:refs/heads/{branch}"], tmp, token); shutil.rmtree(tmp, ignore_errors=True); return dict(removed=drop, kept_batches=len(keep_batches), pushed=True)

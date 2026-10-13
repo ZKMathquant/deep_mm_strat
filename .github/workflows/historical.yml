@@ -3,7 +3,7 @@ name: historical
 # vol-regime shift, trend burst, spoofing, toxic flow, alpha decay, controls) + the gate study. Needs no keys; runs any time (weekends, nights).
 # Same per-run outputs as live: orders, microstructure series, window-segment tables, diversification tables/plots, REPORT.md -> `runs` branch + artifact + ledger.
 on:
-  schedule: [{cron: "30 2 * * *"}, {cron: "0 6 * * 1"}]
+  schedule: [{cron: "30 2 * * 1"}]
   workflow_dispatch:
     inputs:
       scenarios: {default: "all"}
@@ -37,7 +37,7 @@ jobs:
       - name: Shock-scenario suite
         run: python scripts/run_scenarios.py --scenarios "${{ inputs.scenarios || 'all' }}" --seeds "${{ inputs.seeds || '0' }}" --fee-bps "${{ inputs.fee_bps || '1.0' }}" --out runs/scenarios_${{ github.run_id }}
       - name: Gate study (weekly or on request)
-        if: github.event.schedule == '0 6 * * 1' || inputs.gate_study == 'true'
+        if: github.event.schedule == '30 2 * * 1' || inputs.gate_study == 'true'
         run: python scripts/gate_study.py --out runs/gate_study_${{ github.run_id }}
       - name: Job summary
         if: always()
@@ -48,3 +48,7 @@ jobs:
       - uses: ./.github/actions/push-branch
         if: always()
         with: {branch: runs, source: runs, dest: ".", message: "historical ${{ github.run_id }}", ledger: "true"}
+      - name: Keep the runs branch small (newest 30 batches)
+        if: always()
+        run: python scripts/prune_runs.py --keep 30 || true
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}

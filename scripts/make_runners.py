@@ -57,7 +57,7 @@ for n in SECRET_NAMES:
 for n, s in STATUS.items(): print(f"{n:24s} {s}")
 print("\\nplatform:", "Kaggle" if ON_KAGGLE else "Colab" if ON_COLAB else "other", "| Alpaca keys ok:", STATUS["ALPACA_API_KEY"] != "missing" and STATUS["ALPACA_SECRET_KEY"] != "missing", "| Discord ok:", any(STATUS[k] != "missing" for k in ("DISCORD_WEBHOOK_URL", "DISCORD_WEBHOOK_ORDERS", "DISCORD_WEBHOOK_PNL")), "| can push to GitHub:", STATUS["GH_TOKEN"] != "missing" and STATUS["GH_REPO"] != "missing")'''),
      code('''# ----------------------------- CONFIG -----------------------------
-MODE = os.environ.get("MM_MODE", "both")          # "live" (Alpaca PAPER, bounded) | "historical" (replay + shock scenarios, no keys) | "both"
+MODE = os.environ.get("MM_MODE", "both")          # "live" (Alpaca PAPER, bounded) | "historical" (replay + shock scenarios, no keys) | "both" | "collect" (record real L2 books for MINUTES -> pushed to the `data` branch)
 UNIVERSE = "all"                                  # live: "equities" | "crypto" | "all"   (equities are dropped automatically when the US market is closed)
 MINUTES = float(os.environ.get("MM_MINUTES", "55"))
 VARIANT = "gated"                                 # gated | thr | micro | bh
@@ -124,6 +124,10 @@ else: print("GH_TOKEN / GH_REPO missing -> the repo was NOT deployed to GitHub (
 print("recorded real sessions available:", have_real)
 print("train bundle rc =", run([sys.executable, "scripts/train_bundle.py", "--out", "bundle.json"]))'''),
      code('''os.makedirs("runs", exist_ok=True); stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()); notify = ["--notify"] if NOTIFY else []; rc = {}
+if MODE == "collect":
+    rc["collect"] = run([sys.executable, "scripts/collect_lob.py", "--minutes", str(MINUTES if MINUTES != 55.0 else 120.0), "--out", "out_sessions"], dict(MM_NET="1"))
+    if os.environ.get("GH_TOKEN") and os.environ.get("GH_REPO") and os.path.isdir("out_sessions"):
+        rc["push_sessions"] = run([sys.executable, "scripts/publish_runs.py", "--src", "out_sessions", "--branch", "data", "--dest", "sessions", "--message", f"L2 sessions from notebook {stamp}"])
 if MODE in ("live", "both"):
     flags = ["--mode", "live", "--universe", UNIVERSE, "--require-open", "--minutes", str(MINUTES), "--variant", VARIANT, "--crypto-fee-bps", str(CRYPTO_FEE_BPS)] + (["--no-edge-filter"] if NO_EDGE_FILTER else [])
     rc["live"] = run([sys.executable, "scripts/run_session.py"] + flags + notify + ["--out", f"runs/live_{UNIVERSE}_{stamp}"], dict(MM_NET="1"))

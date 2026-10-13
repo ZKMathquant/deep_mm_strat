@@ -1,4 +1,4 @@
-import os, sys, json, math, tempfile
+import os, sys, json, math, tempfile, time
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 os.environ["MM_NET"] = "0"; os.environ["MM_FAST"] = "1"
 import numpy as np, pandas as pd
@@ -220,3 +220,13 @@ def test_preflight_reports_missing_workflow_permission_and_cleans_up(monkeypatch
     good = _bare_repo(); R2 = G.preflight("me/r", "tok", url="file://" + good); assert all(r["ok"] for r in R2 if r["check"].startswith("write")) 
     assert "mm-preflight" not in subprocess.run(["git", "--git-dir", good, "branch", "--list"], capture_output=True, text=True).stdout          # throwaway branch deleted
     assert G.preflight("me/r", "")[0]["ok"] is False and G.preflight("not a repo!", "tok")[0]["ok"] is False
+
+
+def test_prune_runs_branch_squashes_and_keeps_newest(tmp_path):
+    from mmlab.publish import push_dir_to_branch, prune_runs_branch
+    bare = _bare_repo(); url = "file://" + bare
+    for i in range(1, 5):
+        src = tempfile.mkdtemp(); os.makedirs(f"{src}/run{i}"); json.dump(dict(mode="live", variant="gated", ret_bps=float(i), n_orders=i, symbols=["BTC/USD"]), open(f"{src}/run{i}/summary.json", "w")); push_dir_to_branch(src, "runs", url, message=f"b{i}"); time.sleep(1.1)
+    res = prune_runs_branch(url, "runs", keep=2); files = set(subprocess.run(["git", "--git-dir", bare, "ls-tree", "-r", "--name-only", "runs"], capture_output=True, text=True).stdout.split())
+    assert res["pushed"] and res["removed"] == ["run1", "run2"] and "run3/summary.json" in files and "run4/summary.json" in files and "run1/summary.json" not in files
+    assert subprocess.run(["git", "--git-dir", bare, "rev-list", "--count", "runs"], capture_output=True, text=True).stdout.strip() == "1"          # history squashed

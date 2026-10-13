@@ -35,7 +35,7 @@
     {
       "check": "write test (branch + workflow file)",
       "ok": true,
-      "detail": "pushed a throwaway branch incl. .github/workflows file",
+      "detail": "pushed a throwaway branch incl. .github/workflows file; WARNING: could not delete branch mm-preflight -> delete it by hand (git push origin --delete mm-preflight)",
       "fix": ""
     }
   ]
