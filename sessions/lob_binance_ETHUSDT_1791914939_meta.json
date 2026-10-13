@@ -1,0 +1,1 @@
+{"venue": "binance", "symbol": "ETHUSDT", "clock_start": {"offset_s": 0.24414300918579102, "rtt_s": 0.6406452655792236}, "clock_end": {"offset_s": 0.25762438774108887, "rtt_s": 0.669288158416748}, "minutes": 600.0, "note": "offset = exchange_time - local_time; subtract from local timestamps; trade timestamps are exchange-side"}

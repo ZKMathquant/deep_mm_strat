@@ -1,0 +1,1 @@
+{"venue": "coinbase", "symbol": "ETH-USD", "clock_start": {"offset_s": 0.041223764419555664, "rtt_s": 0.12930655479431152}, "clock_end": {"offset_s": 0.02856159210205078, "rtt_s": 0.10533618927001953}, "minutes": 600.0, "note": "offset = exchange_time - local_time; subtract from local timestamps; trade timestamps are exchange-side"}

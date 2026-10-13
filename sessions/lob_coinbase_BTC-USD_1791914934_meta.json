@@ -1,0 +1,1 @@
+{"venue": "coinbase", "symbol": "BTC-USD", "clock_start": {"offset_s": 0.0440976619720459, "rtt_s": 0.1353147029876709}, "clock_end": {"offset_s": 0.030173778533935547, "rtt_s": 0.10442066192626953}, "minutes": 600.0, "note": "offset = exchange_time - local_time; subtract from local timestamps; trade timestamps are exchange-side"}

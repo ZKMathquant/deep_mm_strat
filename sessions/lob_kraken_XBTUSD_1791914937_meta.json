@@ -1,0 +1,1 @@
+{"venue": "kraken", "symbol": "XBTUSD", "clock_start": {"offset_s": -0.576937198638916, "rtt_s": 0.19101548194885254}, "clock_end": {"offset_s": -0.38370800018310547, "rtt_s": 0.20105767250061035}, "minutes": 600.0, "note": "offset = exchange_time - local_time; subtract from local timestamps; trade timestamps are exchange-side"}

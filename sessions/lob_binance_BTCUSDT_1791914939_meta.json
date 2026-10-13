@@ -1,0 +1,1 @@
+{"venue": "binance", "symbol": "BTCUSDT", "clock_start": {"offset_s": 0.24631881713867188, "rtt_s": 0.6420807838439941}, "clock_end": {"offset_s": 0.2541635036468506, "rtt_s": 0.6617960929870605}, "minutes": 600.0, "note": "offset = exchange_time - local_time; subtract from local timestamps; trade timestamps are exchange-side"}
