@@ -1,0 +1,26 @@
+{
+  "tag": "replay_coinbase",
+  "variant": "micro",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD"
+  ],
+  "cycles": 721,
+  "n_orders": 138,
+  "equity_start": 100000.0,
+  "equity_end": 99977.05201030558,
+  "ret_bps": -2.29479896944218,
+  "halted": false,
+  "max_dd_bps": 2.334394405526109,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 139,
+  "fees": 27.60046524755527,
+  "avg_slippage_bps": 0.1523625111495382,
+  "notional_per_symbol": 2000.0,
+  "mode": "replay",
+  "scenario": null,
+  "bundle_trained_on_real": true,
+  "bundle_deploy_ok": false,
+  "git_sha": "",
+  "shock": null
+}

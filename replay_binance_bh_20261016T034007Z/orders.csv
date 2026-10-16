@@ -1,0 +1,3 @@
+id,symbol,side,notional,status,cycle,score_bps,p_calm,spread_bps,target
+replay-1,BTC/USD,buy,2000.0,queued,65,-0.15836818477452563,0.9999999999530844,0.0011782299621830963,1.0
+replay-2,ETH/USD,buy,2000.0,queued,65,-1.747211332138758,0.9991528795341692,0.03723666694675447,1.0

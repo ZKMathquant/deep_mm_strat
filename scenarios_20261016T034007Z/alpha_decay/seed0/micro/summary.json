@@ -1,0 +1,27 @@
+{
+  "tag": "alpha_decay/micro",
+  "variant": "micro",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 339,
+  "equity_start": 100000.0,
+  "equity_end": 99932.56060850786,
+  "ret_bps": -6.743939149214118,
+  "halted": false,
+  "max_dd_bps": 11.100017122835562,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 342,
+  "fees": 68.00396839876147,
+  "avg_slippage_bps": 0.4939803245500895,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD  122.0        243964.56 -59.83\nETH/USD   87.0        172055.56  38.36\nSPY      133.0        264019.56 -45.96",
+  "scenario": "alpha_decay",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 720,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

@@ -1,0 +1,27 @@
+{
+  "tag": "null_control/micro",
+  "variant": "micro",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 339,
+  "equity_start": 100000.0,
+  "equity_end": 99866.09312916882,
+  "ret_bps": -13.39068708311797,
+  "halted": false,
+  "max_dd_bps": 14.244327807171794,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 342,
+  "fees": 67.99933097335321,
+  "avg_slippage_bps": 0.48948995871411854,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD  122.0        243963.70 -60.70\nETH/USD   87.0        172005.31 -22.51\nSPY      133.0        264024.29 -50.70",
+  "scenario": "null_control",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 720,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

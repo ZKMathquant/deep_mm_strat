@@ -1,0 +1,3 @@
+symbol,fills,traded_notional,fees,cash,net_qty,last_mid,pnl,pnl_bps_of_notional
+BTC/USD,2.0,4000.4702,0.4,0.0702,0.0,84874.325,0.0702,0.1754
+ETH/USD,2.0,4001.9291,0.4002,1.5289,0.0,2687.81,1.5289,3.8205

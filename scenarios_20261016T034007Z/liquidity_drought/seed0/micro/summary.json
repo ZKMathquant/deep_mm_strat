@@ -1,0 +1,27 @@
+{
+  "tag": "liquidity_drought/micro",
+  "variant": "micro",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 339,
+  "equity_start": 100000.0,
+  "equity_end": 99894.42668568544,
+  "ret_bps": -10.557331431456651,
+  "halted": false,
+  "max_dd_bps": 15.119157506784541,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 342,
+  "fees": 68.0023955986997,
+  "avg_slippage_bps": 1.060514724601389,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD  122.0        243946.43 -77.97\nETH/USD   87.0        172046.76  29.56\nSPY      133.0        264030.76 -57.17",
+  "scenario": "liquidity_drought",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 960,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

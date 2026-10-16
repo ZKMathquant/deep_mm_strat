@@ -1,0 +1,26 @@
+{
+  "tag": "replay_kraken",
+  "variant": "micro",
+  "symbols": [
+    "ETH/USD",
+    "BTC/USD"
+  ],
+  "cycles": 721,
+  "n_orders": 107,
+  "equity_start": 100000.0,
+  "equity_end": 99979.44861863083,
+  "ret_bps": -2.055138136916046,
+  "halted": false,
+  "max_dd_bps": 2.0891004548277126,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 109,
+  "fees": 21.60033776224757,
+  "avg_slippage_bps": 0.15803942692641063,
+  "notional_per_symbol": 2000.0,
+  "mode": "replay",
+  "scenario": null,
+  "bundle_trained_on_real": true,
+  "bundle_deploy_ok": false,
+  "git_sha": "",
+  "shock": null
+}

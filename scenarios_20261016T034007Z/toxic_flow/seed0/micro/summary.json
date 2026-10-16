@@ -1,0 +1,27 @@
+{
+  "tag": "toxic_flow/micro",
+  "variant": "micro",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 339,
+  "equity_start": 100000.0,
+  "equity_end": 99963.12837609695,
+  "ret_bps": -3.6871623903045325,
+  "halted": false,
+  "max_dd_bps": 8.025225322833284,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 342,
+  "fees": 68.00311314892448,
+  "avg_slippage_bps": 0.6945149230507487,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD  122.0        243968.75 -55.64\nETH/USD   87.0        172046.57  29.37\nSPY      133.0        264015.81 -10.60",
+  "scenario": "toxic_flow",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 960,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}

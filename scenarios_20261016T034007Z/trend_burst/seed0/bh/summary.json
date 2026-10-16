@@ -1,0 +1,27 @@
+{
+  "tag": "trend_burst/bh",
+  "variant": "bh",
+  "symbols": [
+    "BTC/USD",
+    "ETH/USD",
+    "SPY"
+  ],
+  "cycles": 1440,
+  "n_orders": 3,
+  "equity_start": 100000.0,
+  "equity_end": 100093.36063307877,
+  "ret_bps": 9.336063307876508,
+  "halted": false,
+  "max_dd_bps": 5.856185820019164,
+  "fills": "ReplayBroker: touch + fee_bps paid on every fill",
+  "n_fills": 6,
+  "fees": 1.2094570090087773,
+  "avg_slippage_bps": -1.0602226945204372,
+  "_pnl_table": "         fills  traded_notional    pnl\nsymbol                                \nBTC/USD    2.0          3966.97 -33.43\nETH/USD    2.0          4075.07  74.66\nSPY        2.0          4052.53  52.12",
+  "scenario": "trend_burst",
+  "seed": 0,
+  "shock_start": 720,
+  "shock_end": 1080,
+  "mode": "scenario",
+  "notional_per_symbol": 2000.0
+}
